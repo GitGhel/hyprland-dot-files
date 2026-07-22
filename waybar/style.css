@@ -1,0 +1,78 @@
+/* Global Reset */
+* {
+    border: none;
+    border-radius: 0;
+    font-family: "JetBrains Mono", "Roboto", "Helvetica", Arial, sans-serif;
+    font-size: 13px;
+    font-weight: bold;
+    min-height: 0;
+    /* This defines our primary text color across the entire bar */
+    color: rgba(253, 242, 201, 1); 
+}
+
+window#waybar {
+    background-color: rgba(40, 48, 70, 0.5);
+    border-bottom: 1px solid rgba(100, 114, 125, 0.3);
+    /* Removed color: #ffffff; so it inherits the beige from * */
+    transition-property: background-color;
+    transition-duration: .5s;
+}
+
+#clock,
+#battery,
+#cpu,
+#memory,
+#disk,
+#temperature,
+#backlight,
+#network,
+#pulseaudio,
+#wireplumber,
+#custom-media,
+#tray,
+#mode,
+#idle_inhibitor,
+#scratchpad,
+#mpd {
+    padding: 0 2px;
+    /* Removed color: #ffffff; to allow beige to shine through */
+    margin: 0;               
+    background-color: transparent; 
+    border-radius: 0;         
+}
+
+/* Workspaces */
+#workspaces button {
+    padding: 0 5px;
+    background-color: transparent;
+    /* Removed color: #ffffff; */
+    border-bottom: 3px solid transparent;
+}
+
+#workspaces button.focused {
+    background-color: #64727D;
+    /* Kept this white to make the focused line pop against the background, 
+       but if you want the underline beige too, change this to: rgba(253, 242, 201, 1) */
+    border-bottom: 3px solid #ffffff; 
+}
+
+#battery.critical:not(.charging) {
+    background-color: #f38ba8; 
+    color: #ffffff; /* Left this white for high visibility during critical alerts */
+    animation-name: blink;
+    animation-duration: 0.5s;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    animation-direction: alternate;
+}
+
+@keyframes blink {
+    to {
+        background-color: #ffffff;
+        color: #000000;
+    }
+}
+
+#tray {
+    margin-left: 10px;
+}
