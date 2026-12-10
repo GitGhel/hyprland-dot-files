@@ -1,0 +1,12 @@
+/* Static preset: the original navy / beige / cyan palette */
+* {
+    bg:        rgba(10, 25, 47, 0.75);
+    bg-alt:    rgba(27, 43, 52, 0.6);
+    fg:        #f5f5dc;
+    fg-dim:    #8a96a3;
+    accent:    #00d4ff;
+    accent-35: rgba(0, 212, 255, 0.35);
+    accent-20: rgba(0, 212, 255, 0.2);
+    accent-18: rgba(0, 212, 255, 0.18);
+    accent-hl: bold #00d4ff;
+}

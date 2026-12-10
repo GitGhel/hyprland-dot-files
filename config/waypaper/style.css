@@ -1,0 +1,194 @@
+/* Palette lives in ~/.config/rice/colors.css (matugen or the static preset) */
+/* absolute: waypaper loads this css as text, so relative imports break */
+@import url("file:///home/ang/.config/rice/colors.css");
+@define-color wp_bg      @rice_bg;
+@define-color wp_bg_alt  @rice_bg_alt;
+@define-color wp_surface @rice_bg_hi;
+@define-color wp_fg      @rice_fg;
+@define-color wp_fg_dim  @rice_dim;
+@define-color wp_accent  @rice_accent;
+@define-color wp_muted   @rice_muted;
+
+* {
+    font-family: "JetBrainsMono Nerd Font", "JetBrains Mono", sans-serif;
+    font-size: 12px;
+    font-weight: bold;
+    outline: none;
+}
+
+/* Window: solid navy; Hyprland's opacity rule handles the see-through */
+window,
+window.background,
+dialog,
+messagedialog {
+    background-color: @wp_bg;
+    color: @wp_fg;
+}
+
+scrolledwindow,
+scrolledwindow viewport,
+grid {
+    background-color: transparent;
+    border: none;
+}
+
+/* ---------- Wallpaper thumbnails ---------- */
+scrolledwindow grid button {
+    padding: 3px;
+    margin: 2px;
+    border-radius: 12px;
+    border: 2px solid transparent;
+    background: transparent;
+    box-shadow: none;
+    transition: all 150ms ease;
+}
+
+scrolledwindow grid button:hover {
+    background-color: alpha(@wp_accent, 0.10);
+    border-color: alpha(@wp_accent, 0.35);
+}
+
+scrolledwindow grid button image {
+    border-radius: 9px;
+}
+
+/* Currently selected wallpaper (overrides waypaper's built-in rule) */
+.highlighted-button,
+scrolledwindow grid button.highlighted-button {
+    border: 2px solid @wp_accent;
+    background-color: alpha(@wp_accent, 0.18);
+    box-shadow: 0 0 10px alpha(@wp_accent, 0.35);
+}
+
+/* ---------- Bottom toolbar buttons ---------- */
+button {
+    background-image: none;
+    background-color: @wp_surface;
+    color: @wp_fg;
+    border: 1px solid alpha(@wp_accent, 0.15);
+    border-radius: 10px;
+    padding: 5px 12px;
+    box-shadow: none;
+    text-shadow: none;
+    -gtk-icon-shadow: none;
+    transition: all 150ms ease;
+}
+
+button:hover {
+    background-color: alpha(@wp_accent, 0.15);
+    border-color: alpha(@wp_accent, 0.4);
+    color: @wp_accent;
+}
+
+button:active,
+button:checked {
+    background-color: alpha(@wp_accent, 0.25);
+    border-color: @wp_accent;
+    color: @wp_accent;
+}
+
+button:disabled {
+    color: @wp_muted;
+    background-color: alpha(@wp_surface, 0.5);
+}
+
+/* ---------- Dropdowns (backend, fill, sort, monitor…) ---------- */
+combobox button,
+combobox button.combo {
+    padding: 5px 10px;
+}
+
+combobox arrow {
+    color: @wp_accent;
+}
+
+/* ---------- Search / text entries ---------- */
+entry {
+    background-color: @wp_bg_alt;
+    color: @wp_fg;
+    caret-color: @wp_accent;
+    border: 1px solid alpha(@wp_accent, 0.15);
+    border-radius: 10px;
+    padding: 5px 10px;
+    box-shadow: none;
+}
+
+entry:focus {
+    border-color: @wp_accent;
+    box-shadow: 0 0 0 1px alpha(@wp_accent, 0.3);
+}
+
+entry image {
+    color: @wp_fg_dim;
+}
+
+label {
+    color: @wp_fg;
+}
+
+/* ---------- Menus (options / ⋮ menu) ---------- */
+menu,
+.menu,
+.context-menu {
+    background-color: @wp_bg;
+    border: 1px solid alpha(@wp_accent, 0.3);
+    border-radius: 10px;
+    padding: 6px;
+}
+
+menuitem {
+    color: @wp_fg;
+    border-radius: 6px;
+    padding: 6px 10px;
+}
+
+menuitem:hover {
+    background-color: alpha(@wp_accent, 0.2);
+    color: @wp_accent;
+}
+
+menuitem check {
+    color: @wp_accent;
+}
+
+popover,
+popover.background {
+    background-color: @wp_bg;
+    border: 1px solid alpha(@wp_accent, 0.3);
+    border-radius: 10px;
+}
+
+/* ---------- Scrollbar ---------- */
+scrollbar,
+scrollbar trough {
+    background: transparent;
+    border: none;
+}
+
+scrollbar slider {
+    background-color: @wp_muted;
+    border-radius: 10px;
+    min-width: 6px;
+    min-height: 6px;
+}
+
+scrollbar slider:hover {
+    background-color: @wp_accent;
+}
+
+/* ---------- Tooltips ---------- */
+tooltip,
+tooltip.background {
+    background-color: alpha(@wp_bg, 0.95);
+    border: 1px solid alpha(@wp_accent, 0.3);
+    border-radius: 10px;
+}
+
+tooltip label {
+    color: @wp_fg;
+}
+
+/* ---------- Color picker button ---------- */
+colorswatch {
+    border-radius: 6px;
+}

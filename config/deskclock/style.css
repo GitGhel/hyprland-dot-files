@@ -1,0 +1,58 @@
+/* Clock card — colors from the shared palette (matugen or the static preset).
+   Edit, then `pkill -USR1 -f bin/deskclock` to reload live. */
+@import url("../rice/colors.css");
+
+window {
+    background: transparent;
+}
+
+/* The card: frosted panel like the waybar pills; Hyprland blurs behind it */
+.clock {
+    background-color: alpha(@rice_bg, 0.72);
+    border: 1px solid alpha(@rice_accent, 0.25);
+    border-radius: 18px;
+    padding: 14px 26px 16px 26px;
+}
+
+#time {
+    font-family: "JetBrainsMono Nerd Font";
+    font-weight: 800;
+    font-size: 64px;
+    color: @rice_fg;
+    text-shadow: 0 2px 14px alpha(@rice_accent, 0.3);
+}
+
+#date {
+    font-family: "JetBrainsMono Nerd Font";
+    font-weight: bold;
+    font-size: 13px;
+    letter-spacing: 3px;
+    color: @rice_accent;
+    margin-top: -6px;
+}
+
+#day {
+    margin: 12px 18px 0 18px;
+}
+
+#day trough {
+    min-height: 4px;
+    border-radius: 4px;
+    background-color: alpha(@rice_muted, 0.45);
+    border: none;
+}
+
+#day progress {
+    min-height: 4px;
+    border-radius: 4px;
+    background-color: @rice_accent;
+    border: none;
+    box-shadow: 0 0 8px alpha(@rice_accent, 0.6);
+}
+
+#greet {
+    font-family: "JetBrainsMono Nerd Font";
+    font-size: 10px;
+    color: @rice_dim;
+    margin-top: 8px;
+}

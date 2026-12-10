@@ -1,0 +1,11 @@
+/* Static preset: the original navy / beige / cyan palette */
+@define-color rice_bg        #0a192f;
+@define-color rice_bg_alt    #0f2340;
+@define-color rice_bg_hi     #16304f;
+@define-color rice_fg        #f5f5dc;
+@define-color rice_dim       #8a96a3;
+@define-color rice_muted     #4f5b66;
+@define-color rice_accent    #00d4ff;
+@define-color rice_on_accent #0a192f;
+@define-color rice_accent2   #c594c5;
+@define-color rice_red       #ec5f67;

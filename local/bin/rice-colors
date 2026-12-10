@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Recolor the rice from the wallpaper, or go back to the hand-made palette.
+#
+#   rice-colors [image]   palette from image (default: waypaper's current wallpaper)
+#   rice-colors static    original navy / beige / cyan, and stay there
+#   rice-colors dynamic   follow the wallpaper again
+#
+# Waypaper runs `rice-colors "$wallpaper"` after every wallpaper change.
+# Scheme: RICE_SCHEME=scheme-content|scheme-fidelity|scheme-expressive|... (default tonal-spot)
+set -euo pipefail
+
+RICE=~/.config/rice
+MATUGEN=~/.config/matugen
+STATIC_FLAG=$RICE/.static
+SCHEME=${RICE_SCHEME:-scheme-tonal-spot}
+MATUGEN_BIN=$(command -v matugen || echo ~/.local/bin/matugen)
+
+current_wallpaper() {
+    local w
+    w=$(sed -n 's/^wallpaper = //p' ~/.config/waypaper/config.ini)
+    echo "${w/#\~/$HOME}"
+}
+
+reload() {
+    pkill -SIGUSR2 -x waybar || true         # waybar: reload config + style
+    pkill -USR1 -x kitty || true             # kitty: reload config in every window
+    pkill -USR1 -f 'bin/deskclock$' || true  # clock: reload css
+    # rofi and hyprlock read colors on launch; Thunar/waypaper when reopened
+}
+
+case "${1:-}" in
+    static)
+        cp "$MATUGEN"/static/* "$RICE"/
+        touch "$STATIC_FLAG"
+        ;;
+    dynamic)
+        rm -f "$STATIC_FLAG"
+        "$MATUGEN_BIN" image "$(current_wallpaper)" -m dark -t "$SCHEME" -c "$MATUGEN/config.toml" -q
+        ;;
+    *)
+        # Wallpaper changed while pinned to the static palette: leave it alone
+        [[ -e $STATIC_FLAG ]] && exit 0
+        img=${1:-$(current_wallpaper)}
+        [[ -f $img ]] || { echo "rice-colors: no such image: $img" >&2; exit 1; }
+        "$MATUGEN_BIN" image "$img" -m dark -t "$SCHEME" -c "$MATUGEN/config.toml" -q
+        ;;
+esac
+
+reload

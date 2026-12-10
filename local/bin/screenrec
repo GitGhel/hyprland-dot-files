@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# screenrec — toggle screen recording on Hyprland (wf-recorder)
+#
+#   screenrec region    pick an area with the mouse (run again to stop)
+#   screenrec full      record the focused monitor (run again to stop)
+#
+# Records desktop audio (so music shows up in the clip), saves to
+# ~/Videos/Recordings, copies the file to the clipboard when done.
+
+set -uo pipefail
+
+DIR="$HOME/Videos/Recordings"
+STATE="${XDG_RUNTIME_DIR:-/tmp}/screenrec.path"
+mkdir -p "$DIR"
+
+notify() { notify-send -a screenrec -i media-record "$@"; }
+
+# Running already → stop and hand over the file
+if pgrep -x wf-recorder >/dev/null; then
+    pkill -INT -x wf-recorder
+    while pgrep -x wf-recorder >/dev/null; do sleep 0.1; done
+    file=$(<"$STATE")
+    if [[ -s "$file" ]]; then
+        printf 'file://%s\n' "$file" | wl-copy -t text/uri-list
+        size=$(du -h "$file" | cut -f1)
+        notify "Recording saved ($size)" "$(basename "$file") — copied, paste it in Discord"
+    else
+        notify -u critical "Recording failed" "Nothing was written — check: screenrec region in a terminal"
+    fi
+    exit 0
+fi
+
+file="$DIR/rice-$(date +%Y-%m-%d_%H-%M-%S).mp4"
+printf '%s' "$file" > "$STATE"
+
+args=(-f "$file" --audio="$(pactl get-default-sink).monitor")
+case ${1:-region} in
+    region)
+        geom=$(slurp -d -b '#0a192f88' -c '#00d4ffff' -w 2) || exit 0   # esc = cancel
+        args+=(-g "$geom") ;;
+    full)
+        mon=$(hyprctl activeworkspace -j | sed -n 's/.*"monitor": "\([^"]*\)".*/\1/p')
+        args+=(-o "$mon") ;;
+    *) echo "usage: screenrec region|full" >&2; exit 1 ;;
+esac
+
+notify -t 2000 "Recording…" "Press the same keys again to stop"
+
+# Hardware encoding on the Intel GPU; fall back to software if VAAPI fails
+wf-recorder "${args[@]}" -c h264_vaapi -d /dev/dri/renderD128 >/dev/null 2>&1 &
+sleep 1
+if ! pgrep -x wf-recorder >/dev/null; then
+    wf-recorder "${args[@]}" >/dev/null 2>&1 &
+fi

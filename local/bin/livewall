@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# Animated wallpaper via mpvpaper. Remembers the choice across logins.
+#
+#   livewall <file.mp4>   play this video (and keep it after reboot)
+#   livewall              play the remembered video again
+#   livewall off          stop and go back to the static waypaper wallpaper
+#   livewall --restore    used at login: live video if one is set, else waypaper
+#
+# Picking a wallpaper in waypaper (Super+W) runs `livewall off` automatically.
+
+STATE=~/.config/rice/livewall   # holds the path of the current video
+
+play() {
+    pkill -x mpvpaper
+    # no audio, loop, fill the screen, GPU decoding
+    mpvpaper -f -o "no-audio --loop --panscan=1.0 --hwdec=auto" '*' "$1"
+}
+
+case "${1:-}" in
+    off)
+        rm -f "$STATE"
+        pkill -x mpvpaper
+        ;;
+    --restore)
+        if [[ -f $STATE && -f $(cat "$STATE") ]]; then
+            play "$(cat "$STATE")"
+        else
+            waypaper --restore
+        fi
+        ;;
+    "")
+        [[ -f $STATE ]] || { echo "livewall: no video set; use: livewall <file.mp4>" >&2; exit 1; }
+        play "$(cat "$STATE")"
+        ;;
+    *)
+        video=$(realpath "$1") || exit 1
+        [[ -f $video ]] || { echo "livewall: no such file: $1" >&2; exit 1; }
+        echo "$video" > "$STATE"
+        play "$video"
+        ;;
+esac

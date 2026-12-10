@@ -1,0 +1,22 @@
+# Wallpaper -> palette. Run through ~/.local/bin/rice-colors (waypaper calls it).
+[config]
+
+[templates.gtk]
+input_path = '~/.config/matugen/templates/colors.css'
+output_path = '~/.config/rice/colors.css'
+
+[templates.rofi]
+input_path = '~/.config/matugen/templates/colors.rasi'
+output_path = '~/.config/rice/colors.rasi'
+
+[templates.kitty]
+input_path = '~/.config/matugen/templates/kitty-colors.conf'
+output_path = '~/.config/rice/kitty-colors.conf'
+
+[templates.hyprlock]
+input_path = '~/.config/matugen/templates/hyprlock-colors.conf'
+output_path = '~/.config/rice/hyprlock-colors.conf'
+
+[templates.waybar_calendar]
+input_path = '~/.config/matugen/templates/waybar-calendar.jsonc'
+output_path = '~/.config/rice/waybar-calendar.jsonc'

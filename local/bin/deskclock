@@ -1,0 +1,125 @@
+#!/usr/bin/env python3
+"""Clock card for Hyprland.
+
+A normal floating window (app id "deskclock") on the current workspace;
+Hyprland's windowrule tucks it into the top-right corner. Drag it anywhere
+with the left mouse button, close it with right-click, Escape or SUPER+C.
+`deskclock --toggle` opens it, or closes it if it is already open.
+
+Styled from ~/.config/deskclock/style.css, which pulls in the shared
+palette; `pkill -USR1 -f bin/deskclock` reloads it (rice-colors does this).
+"""
+import getpass
+import os
+import signal
+import subprocess
+import sys
+from datetime import datetime
+
+import gi
+
+gi.require_version("Gtk", "3.0")
+gi.require_version("Gdk", "3.0")
+from gi.repository import Gdk, GLib, Gtk  # noqa: E402
+
+CSS_PATH = os.path.expanduser("~/.config/deskclock/style.css")
+USER = getpass.getuser()
+
+
+def greeting(hour):
+    if hour < 5:
+        return "still up"
+    if hour < 12:
+        return "good morning"
+    if hour < 18:
+        return "good afternoon"
+    return "good evening"
+
+
+class DeskClock(Gtk.Window):
+    def __init__(self):
+        super().__init__(title="deskclock")
+        self.set_decorated(False)
+        self.set_resizable(False)
+        self.set_skip_taskbar_hint(True)
+
+        visual = self.get_screen().get_rgba_visual()
+        if visual:
+            self.set_visual(visual)
+        self.set_app_paintable(True)
+
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        box.get_style_context().add_class("clock")
+        self.time = Gtk.Label(name="time")
+        self.date = Gtk.Label(name="date")
+        self.day = Gtk.ProgressBar(name="day")
+        self.greet = Gtk.Label(name="greet")
+        for w in (self.time, self.date, self.day, self.greet):
+            box.pack_start(w, False, False, 0)
+        self.add(box)
+
+        self.provider = Gtk.CssProvider()
+        Gtk.StyleContext.add_provider_for_screen(
+            self.get_screen(), self.provider, Gtk.STYLE_PROVIDER_PRIORITY_USER + 1
+        )
+        self.load_css()
+
+        self.add_events(Gdk.EventMask.BUTTON_PRESS_MASK)
+        self.connect("button-press-event", self.on_click)
+        self.connect("key-press-event", self.on_key)
+        self.tick()
+        try:
+            gi.require_version("GLibUnix", "2.0")
+            from gi.repository import GLibUnix
+
+            GLibUnix.signal_add(GLib.PRIORITY_DEFAULT, signal.SIGUSR1, self.load_css)
+        except (ImportError, ValueError):
+            GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGUSR1, self.load_css)
+
+    def load_css(self):
+        try:
+            self.provider.load_from_path(CSS_PATH)
+        except GLib.Error as e:
+            print(f"deskclock: css error: {e.message}")
+        return True
+
+    def on_click(self, _widget, event):
+        if event.button == 1:
+            self.begin_move_drag(event.button, int(event.x_root), int(event.y_root), event.time)
+        elif event.button == 3:
+            self.destroy()
+
+    def on_key(self, _widget, event):
+        if event.keyval == Gdk.KEY_Escape:
+            self.destroy()
+
+    def tick(self):
+        now = datetime.now()
+        self.time.set_text(now.strftime("%H:%M"))
+        self.date.set_text(now.strftime("%a  ·  %d %b").upper())
+        minutes = now.hour * 60 + now.minute
+        self.day.set_fraction(minutes / 1440)
+        pct = minutes * 100 // 1440
+        self.greet.set_text(f"{greeting(now.hour)}, {USER}  ·  day {pct}% gone")
+        # Wake again right at the next minute boundary
+        GLib.timeout_add_seconds(60 - now.second, self.tick)
+        return False
+
+
+def close_running():
+    """Close any other running clock. True if there was one."""
+    out = subprocess.run(["pgrep", "-f", "bin/deskclock"], capture_output=True, text=True)
+    pids = [int(p) for p in out.stdout.split() if int(p) != os.getpid()]
+    for pid in pids:
+        os.kill(pid, signal.SIGTERM)
+    return bool(pids)
+
+
+if __name__ == "__main__":
+    if "--toggle" in sys.argv and close_running():
+        sys.exit(0)
+    GLib.set_prgname("deskclock")  # Wayland app id -> Hyprland class
+    win = DeskClock()
+    win.connect("destroy", Gtk.main_quit)
+    win.show_all()
+    Gtk.main()

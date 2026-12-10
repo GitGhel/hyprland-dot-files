@@ -1,0 +1,126 @@
+/* Palette lives in ~/.config/rice/colors.css (matugen or the static preset) */
+@import url("../rice/colors.css");
+@define-color bg     alpha(@rice_bg, 0.6);
+@define-color fg     @rice_fg;
+@define-color accent @rice_accent;
+@define-color muted  @rice_muted;
+@define-color red    @rice_red;
+@define-color yellow #fac863;
+
+/* Global Reset */
+* {
+    border: none;
+    border-radius: 0;
+    font-family: "JetBrainsMono Nerd Font", "JetBrains Mono", sans-serif;
+    font-size: 13px;
+    font-weight: bold;
+    min-height: 0;
+    color: @fg;
+}
+
+/* The bar itself is invisible; the module groups float as pills */
+window#waybar {
+    background: transparent;
+}
+
+.modules-left,
+.modules-center,
+.modules-right {
+    background: @bg;
+    border: 1px solid alpha(@accent, 0.15);
+    border-radius: 14px;
+    padding: 2px 10px;
+}
+
+#clock,
+#battery,
+#backlight,
+#network,
+#pulseaudio,
+#tray,
+#custom-notification {
+    padding: 0 7px;
+    margin: 0;
+    background-color: transparent;
+}
+
+#clock {
+    color: @accent;
+}
+
+#custom-cava {
+    color: @accent;
+    padding: 0 6px;
+    font-size: 11px;
+}
+
+#custom-notification {
+    font-size: 15px;
+}
+
+/* Workspaces */
+#workspaces button {
+    padding: 0 6px;
+    background: transparent;
+    border-radius: 10px;
+    transition: all 0.3s ease;
+}
+
+#workspaces button:hover {
+    background: alpha(@accent, 0.15);
+    box-shadow: none;
+}
+
+/* Hyprland uses .active (.focused is Sway-only) */
+#workspaces button.active {
+    background: alpha(@accent, 0.2);
+}
+
+#workspaces button.active label {
+    color: @accent;
+}
+
+#workspaces button.empty label {
+    color: @muted;
+}
+
+#workspaces button.urgent label {
+    color: @red;
+}
+
+#pulseaudio.muted {
+    color: @muted;
+}
+
+#network.disconnected {
+    color: @red;
+}
+
+#battery.charging {
+    color: #99c794;
+}
+
+#battery.warning:not(.charging) {
+    color: @yellow;
+}
+
+#battery.critical:not(.charging) {
+    color: @red;
+    animation-name: blink;
+    animation-duration: 0.6s;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    animation-direction: alternate;
+}
+
+@keyframes blink {
+    to {
+        color: @fg;
+    }
+}
+
+tooltip {
+    background: alpha(@rice_bg, 0.9);
+    border: 1px solid alpha(@accent, 0.3);
+    border-radius: 10px;
+}
